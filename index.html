@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>API Integration Example</title>
+</head>
+<body>
+  <h1>Item Manager</h1>
+  <form id="itemForm">
+    <input type="text" id="itemInput" placeholder="Enter item" required>
+    <button type="submit">Add Item</button>
+  </form>
+  <ul id="itemList"></ul>
+
+  <script>
+    async function fetchItems() {
+      const res = await fetch('/api/items')
+      const items = await res.json()
+      const list = document.getElementById('itemList')
+      list.innerHTML = ''
+      items.forEach(item => {
+        const li = document.createElement('li')
+        li.textContent = item.name
+        const delBtn = document.createElement('button')
+        delBtn.textContent = 'Delete'
+        delBtn.onclick = async () => {
+          await fetch('/api/items/' + item.id, { method: 'DELETE' })
+          fetchItems()
+        }
+        li.appendChild(delBtn)
+        list.appendChild(li)
+      })
+    }
+
+    document.getElementById('itemForm').onsubmit = async e => {
+      e.preventDefault()
+      const input = document.getElementById('itemInput')
+      await fetch('/api/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: input.value })
+      })
+      input.value = ''
+      fetchItems()
+    }
+
+    fetchItems()
+  </script>
+</body>
+</html>
